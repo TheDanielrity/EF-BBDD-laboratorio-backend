@@ -1,0 +1,51 @@
+IF DB_ID(N'RestauranteReservasDB') IS NULL
+    EXEC (N'CREATE DATABASE RestauranteReservasDB;');
+GO
+
+USE RestauranteReservasDB;
+GO
+
+SET XACT_ABORT ON;
+BEGIN TRAN;
+
+CREATE TABLE dbo.RESTAURANTE (
+    id_restaurante INT IDENTITY(1,1) CONSTRAINT PK_RESTAURANTE PRIMARY KEY,
+    nombre NVARCHAR(100) NOT NULL,
+    direccion NVARCHAR(200) NOT NULL,
+    telefono VARCHAR(20) NOT NULL,
+    aforo_total INT NOT NULL CONSTRAINT CK_RESTAURANTE_aforo CHECK (aforo_total > 0),
+    activo BIT NOT NULL CONSTRAINT DF_RESTAURANTE_activo DEFAULT (1)
+);
+
+CREATE TABLE dbo.MESA (
+    id_mesa INT IDENTITY(1,1) CONSTRAINT PK_MESA PRIMARY KEY,
+    id_restaurante INT NOT NULL CONSTRAINT FK_MESA_RESTAURANTE REFERENCES dbo.RESTAURANTE(id_restaurante),
+    numero_mesa INT NOT NULL CONSTRAINT CK_MESA_numero CHECK (numero_mesa > 0),
+    capacidad INT NOT NULL CONSTRAINT CK_MESA_capacidad CHECK (capacidad > 0),
+    ubicacion NVARCHAR(60) NOT NULL,
+    activo BIT NOT NULL CONSTRAINT DF_MESA_activo DEFAULT (1)
+);
+
+CREATE TABLE dbo.CLIENTE (
+    id_cliente INT IDENTITY(1,1) CONSTRAINT PK_CLIENTE PRIMARY KEY,
+    nombre NVARCHAR(100) NOT NULL,
+    correo NVARCHAR(150) NOT NULL CONSTRAINT UQ_CLIENTE_correo UNIQUE,
+    telefono VARCHAR(20) NOT NULL,
+    documento_identidad VARCHAR(20) NOT NULL
+);
+
+CREATE TABLE dbo.RESERVA (
+    id_reserva INT IDENTITY(1,1) CONSTRAINT PK_RESERVA PRIMARY KEY,
+    id_cliente INT NOT NULL CONSTRAINT FK_RESERVA_CLIENTE REFERENCES dbo.CLIENTE(id_cliente),
+    id_mesa INT NOT NULL CONSTRAINT FK_RESERVA_MESA REFERENCES dbo.MESA(id_mesa),
+    fecha_hora_inicio DATETIME2(3) NOT NULL,
+    fecha_hora_fin DATETIME2(3) NOT NULL,
+    cantidad_personas INT NOT NULL CONSTRAINT CK_RESERVA_personas CHECK (cantidad_personas > 0),
+    estado VARCHAR(15) NOT NULL CONSTRAINT DF_RESERVA_estado DEFAULT ('CONFIRMADA'),
+    fecha_creacion DATETIME2(3) NOT NULL CONSTRAINT DF_RESERVA_creacion DEFAULT (GETDATE()),
+    CONSTRAINT CK_RESERVA_intervalo CHECK (fecha_hora_fin > fecha_hora_inicio),
+    CONSTRAINT CK_RESERVA_estado CHECK (estado IN ('CONFIRMADA', 'CANCELADA'))
+);
+
+COMMIT;
+GO

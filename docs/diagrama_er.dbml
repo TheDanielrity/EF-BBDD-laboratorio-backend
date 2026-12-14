@@ -1,0 +1,53 @@
+Project RestauranteReservasDB {
+  database_type: 'SQL Server'
+}
+
+Table RESTAURANTE {
+  id_restaurante int [pk, increment]
+  nombre nvarchar(100) [not null]
+  direccion nvarchar(200) [not null]
+  telefono varchar(20) [not null]
+  aforo_total int [not null]
+  activo bit [not null, default: 1]
+}
+
+Table MESA {
+  id_mesa int [pk, increment]
+  id_restaurante int [not null]
+  numero_mesa int [not null]
+  capacidad int [not null]
+  ubicacion nvarchar(60) [not null]
+  activo bit [not null, default: 1]
+
+  indexes {
+    (id_restaurante, numero_mesa) [unique, name: 'IX_Mesa_IdRestaurante']
+  }
+}
+
+Table CLIENTE {
+  id_cliente int [pk, increment]
+  nombre nvarchar(100) [not null]
+  correo nvarchar(150) [not null, unique]
+  telefono varchar(20) [not null]
+  documento_identidad varchar(20) [not null]
+}
+
+Table RESERVA {
+  id_reserva int [pk, increment]
+  id_cliente int [not null]
+  id_mesa int [not null]
+  fecha_hora_inicio datetime2(3) [not null]
+  fecha_hora_fin datetime2(3) [not null]
+  cantidad_personas int [not null]
+  estado varchar(15) [not null, default: 'CONFIRMADA']
+  fecha_creacion datetime2(3) [not null, default: `GETDATE()`]
+
+  indexes {
+    (id_mesa, estado, fecha_hora_inicio) [name: 'IX_Reserva_Mesa_Fechas']
+    (id_cliente, fecha_hora_inicio) [name: 'IX_Reserva_IdCliente']
+  }
+}
+
+Ref: MESA.id_restaurante > RESTAURANTE.id_restaurante
+Ref: RESERVA.id_cliente > CLIENTE.id_cliente
+Ref: RESERVA.id_mesa > MESA.id_mesa
